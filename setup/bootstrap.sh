@@ -10,7 +10,8 @@ if [[ $1 == --plan ]]; then
     echo "Miniconda $MINICONDA"
     echo "DROID $DROID_REV / Fairo $FAIRO_REV / libfranka $FRANKA_REV"
     echo "Full setup installs apt dependencies, dialout membership, Conda packages, sources, lab patch and builds."
-    echo "Separate options cover RT kernel and an inactive LAN profile. No service starts."
+    echo "Connect Wi-Fi or wired internet first. Run ./install.sh --internet to check downloads."
+    echo "Order: internet check, packages, build, optional RT kernel, robot LAN, manual verification."
     exit 0
 fi
 
@@ -18,7 +19,15 @@ source /etc/os-release
 [[ $ID == ubuntu && $VERSION_ID == 24.04 && $(uname -m) == x86_64 ]] || die 'Expected Ubuntu 24.04 x86_64.'
 [[ $EUID != 0 ]] || die 'Run as the NUC login user, without sudo.'
 [[ -f config.yaml ]] || die 'Copy config.example.yaml to config.yaml and fill it in first.'
+if [[ $1 == --full || $1 == --rt ]]; then
+    if [[ $1 == --rt && $(cat /sys/kernel/realtime 2>/dev/null || :) == 1 ]]; then
+        echo 'RT kernel already active.'
+        exit 0
+    fi
+    ./install.sh --internet
+fi
 if ! /usr/bin/python3 -c 'import yaml' 2>/dev/null; then
+    [[ $1 == --full ]] || die "Install python3-yaml first."
     sudo apt-get update
     sudo apt-get install python3-yaml
 fi
@@ -31,26 +40,18 @@ if ss -H -lnt | awk '{print $4}' | grep -E ':(4242|50051|50052|50151)$' >/dev/nu
 fi
 exec 9>.local-install.lock
 flock -n 9 || die 'Another installer is running.'
+install_rt() {
+    command -v pro >/dev/null || die 'Install ubuntu-advantage-tools and attach Ubuntu Pro first.'
+    sudo pro enable realtime-kernel
+    echo 'Review boot settings and reboot manually. Verify /sys/kernel/realtime afterwards.'
+}
 case "$1" in
     --rt)
-        if [[ $(cat /sys/kernel/realtime 2>/dev/null || :) == 1 ]]; then
-            echo 'RT kernel already active.'
-            exit 0
-        fi
-        command -v pro >/dev/null || die 'Install ubuntu-advantage-tools and attach Ubuntu Pro first.'
-        sudo pro enable realtime-kernel
-        echo 'Review boot settings and reboot manually. Verify /sys/kernel/realtime afterwards.'
+        install_rt
         exit 0 ;;
     --network)
-        iface=${2:-}
-        [[ $iface =~ ^[a-zA-Z0-9_-]+$ && -d /sys/class/net/$iface && $iface != lo ]] || die 'Specify a physical LAN interface.'
-        ip=$(/usr/bin/python3 -c 'import yaml; print(yaml.safe_load(open("config.yaml"))["nuc_ip"])')
-        if nmcli connection show franka-lan >/dev/null 2>&1; then
-            die 'Existing franka-lan left unchanged. Check it in NetworkManager.'
-        fi
-        sudo nmcli connection add type ethernet ifname "$iface" con-name franka-lan connection.autoconnect no ipv4.method manual ipv4.addresses "$ip/24" ipv4.never-default yes ipv6.method disabled
-        echo 'Created inactive profile franka-lan. No active connection changed.'
-        exit 0 ;;
+        shift
+        exec /usr/bin/python3 -B setup/network.py lan "$@" ;;
     --full) ;;
     *) die 'Unknown mode.' ;;
 esac
@@ -134,4 +135,16 @@ fi
 git -C "$FAIRO" describe --tags >/dev/null
 /usr/bin/python3 -B setup/apply_lab.py
 bash setup/build.sh
-echo 'Software built. Run ./check_setup.sh after network, RT kernel and USB setup. No robot service was started.'
+echo 'Software built. Keep internet connected through kernel installation.'
+if [[ $(cat /sys/kernel/realtime 2>/dev/null || :) != 1 ]]; then
+    echo 'No active RT kernel. Ubuntu Pro must already be attached for this option.'
+    if read -r -p 'Install Ubuntu Pro RT kernel now? [y/N] ' answer && [[ $answer =~ ^[Yy]$ ]]; then
+        install_rt
+    else
+        echo 'RT pending. Complete the RT setup before using the robot.'
+    fi
+fi
+if read -r -p 'Prepare an inactive robot Ethernet profile now? [y/N] ' answer && [[ $answer =~ ^[Yy]$ ]]; then
+    /usr/bin/python3 -B setup/network.py lan || echo 'LAN setup incomplete. Retry ./install.sh --network.'
+fi
+echo 'Finish local LAN setup and any required reboot, then run ./check_setup.sh. No robot service started.'
