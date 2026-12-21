@@ -6,3 +6,4 @@ __pycache__/
 /control/sample
 /control/logs/
 /control/local_settings.py
+/.local-install.lock

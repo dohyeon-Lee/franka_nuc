@@ -71,4 +71,5 @@ device = field('usb_id', r'/dev/serial/by-id/usb-[A-Za-z0-9_.:-]+')
 local = dict(NUC_IP=nuc, FRANKA_IP=robot, USB_ID=device,
              USB_PORT=settings['USB_PORT'], DROID_ROOT=settings['DROID_ROOT'])
 files['control/local_settings.py'] = ''.join(f'{k} = {v!r}\n' for k,v in local.items())
-save()
+if "--validate" not in sys.argv:
+    save()

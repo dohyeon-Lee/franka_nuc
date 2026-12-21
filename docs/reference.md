@@ -20,9 +20,9 @@
 
 - DROID 커밋 `33ae6a67274f36d2e29525b86f23a56616ef43a7`
 - Fairo 커밋 `0a01a7fa7a7c65b2f9a3aebf5e79040940daf9d2`
-- libfranka 0.14.2, 커밋 `c1b576133b16698e7630cd804a7ecca7fd518277`
+- libfranka Git 태그 0.14.2 (이 커밋의 CMake와 공유 라이브러리 표기는 0.14.1), 커밋 `c1b576133b16698e7630cd804a7ecca7fd518277`
 - Python 3.8 환경 `polymetis-local`. 세션 감시에는 NUC의 시스템 Python이 필요합니다.
-- `patches/fairo.patch`는 Fairo의 추적된 Polymetis 파일 7개에 적용된 차이입니다. 서브모듈, 바이너리, 환경과 장비별 비공개 설정은 포함하지 않습니다. 기존 설치에 중복 적용하지 마세요. 새 장비에서 적용 전 로봇 IP와 장치 설정을 검토하고 C++ 코드를 다시 빌드해야 합니다.
+- `patches/fairo.patch`는 Fairo의 추적된 Polymetis 파일 7개에 적용된 차이입니다. 서브모듈, 바이너리, 환경과 장비별 비공개 설정은 포함하지 않습니다. 신규 설치의 --full 옵션이 검토 후 적용합니다. 기존 설치에 중복 적용하지 마세요. 새 장비에서 적용 전 로봇 IP와 장치 설정을 검토하고 C++ 코드를 다시 빌드해야 합니다.
 
 ## 오프라인 검증
 
