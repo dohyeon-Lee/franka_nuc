@@ -1,0 +1,9 @@
+# Use the C2 address from Franka Desk.
+franka_ip: "192.168.0.102"
+nuc_ip: "192.168.0.103"
+nuc_user: "droid"
+conda_root: "~/miniconda3"
+droid_root: "~/droid"
+# Enter the full stable symlink from ls -l /dev/serial/by-id/
+usb_id: ""
+usb_port: "/dev/ttyUSB0"

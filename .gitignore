@@ -1,0 +1,8 @@
+
+/config.yaml
+/.local/
+__pycache__/
+*.pyc
+/control/sample
+/control/logs/
+/control/local_settings.py
