@@ -106,8 +106,8 @@ def check_ports(ports):
 def confirm_activation():
     if not sys.stdin.isatty() or not sys.stdout.isatty():
         return False
-    print('초기화 시 그리퍼가 닫히고 열립니다. 물체와 손을 치우고 전체 이동 경로와 전원 차단 수단을 확인하세요.')
-    answer = input('현장에서 1회 초기화를 승인하려면 ACTIVATE 입력 (Enter 취소): ')
+    print('Initialization closes and opens the gripper. Clear hands and objects from its full path and verify that you can cut power.')
+    answer = input('On-site operator: type ACTIVATE to approve one initialization or press Enter to cancel: ')
     check_ports({'4242', '50051', '50052'})
     return answer == 'ACTIVATE'
 

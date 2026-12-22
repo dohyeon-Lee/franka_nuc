@@ -1,9 +1,9 @@
-# 설치 후 사용법 · NUC
+# Daily use on the NUC
 
-이 문서는 설치와 장비 검증을 마친 NUC에서 사용합니다. 기존 서버와 새 복제본을 동시에 실행하지 않습니다.
+Use this guide after installation and hardware checks. Run only one server at a time.
 
-1. 현장 담당자와 비상정지 장치, 장착물 하중 설정, 로봇과 그리퍼의 전체 이동 경로를 확인합니다. 실제 설정이 미확인 상태이면 구동을 보류합니다.
-2. 작업자가 Franka Desk에서 로봇 상태와 FCI를 확인합니다. 기존 서버가 없을 때 NUC 터미널에서 설치 위치로 이동합니다. 기존 경로가 ~/dohyeon이라면 그 위치를 유지합니다.
+1. With the on-site operator, check the emergency stop, the payload settings for the installed tools, and the full paths of the arm and gripper. Do not move the robot until you have verified the setup.
+2. Check the robot status and FCI in Franka Desk. If no server is running, open the installation directory in a NUC terminal. For an existing installation in `~/dohyeon`, use that directory instead.
 
 ```bash
 cd ~/dohyeon/franka_nuc
@@ -11,25 +11,25 @@ cd ~/dohyeon/franka_nuc
 ./start_server.sh --check-gripper
 ```
 
-3. 점검이 끝나면 작업자가 직접 같은 터미널에서 서버를 시작합니다.
+3. Once the checks pass, start the server manually in the same terminal.
 
 ```bash
 ./start_server.sh
 ```
 
-서버는 이 터미널에서 유지합니다. 그리퍼 초기화 요청이 나오면 움직임이 발생할 수 있습니다. 손가락 전체 가동 범위가 비었고 현장에서 승인한 경우에만 진행합니다. 이미 서버가 실행 중이라면 두 번째 인스턴스를 시작하지 않습니다.
+Keep this terminal open. Initialization can move the gripper. Approve it only on site, with the full range of finger motion clear. If a server is already running, do not start another one.
 
-4. 워크스테이션의 저장과 종료를 먼저 확인합니다. 이어서 NUC 서버 터미널에서 Ctrl+C로 종료하고 아래 명령으로 잔여 서비스와 포트를 확인합니다.
+4. Confirm that the workstation has finished saving and the collection program has exited. Press **Ctrl+C** in the NUC server terminal. Check for a remaining service or listening ports.
 
 ```bash
 systemctl is-active dohyeon-controllers.service
 ss -lntp | grep -E ':(4242|50051|50052) '
 ```
 
-워크스테이션을 종료해도 NUC 서버는 남을 수 있습니다. 예상치 못한 움직임이 있으면 현장 비상정지 절차를 따르고 재시작을 보류합니다. 서비스 상태와 포트만으로 물리적 정지를 판단하지 않습니다.
+The NUC server can stay active after the workstation program exits. Service and port checks alone cannot confirm that the robot has stopped. If you see unexpected motion, follow the on-site emergency stop procedure and do not restart until the cause is resolved.
 
-## 오류 확인
+## Troubleshooting
 
-- Server already running 메시지가 나오면 기존 터미널과 서비스를 확인합니다.
-- UNAVAILABLE 또는 Controller session unavailable 메시지가 나오면 control/logs/controllers-*.log에서 해당 시간대의 최초 오류를 찾습니다.
-- stale state 또는 communication_constraints_violation이 발생하면 수집을 중단하고 실시간 통신과 제어기 로그를 점검합니다. 같은 명령을 반복 실행하지 않습니다.
+- **Server already running** — Check the existing server terminal and service.
+- **UNAVAILABLE** or **Controller session unavailable** — Find the first error for that session in `control/logs/controllers-*.log`.
+- **Stale state** or **communication_constraints_violation** — Stop collection and check real-time communication and controller logs before retrying.
