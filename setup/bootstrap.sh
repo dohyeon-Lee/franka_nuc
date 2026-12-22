@@ -3,6 +3,7 @@ set -eo pipefail
 cd "$(dirname "$0")/.."
 ROOT=$PWD
 source setup/versions.sh
+source setup/recovery.sh
 
 die() { echo "Stopped. $*" >&2; exit 1; }
 if [[ $1 == --plan ]]; then
@@ -11,7 +12,7 @@ if [[ $1 == --plan ]]; then
     echo "DROID $DROID_REV / Fairo $FAIRO_REV / libfranka $FRANKA_REV"
     echo "Full setup installs apt dependencies, dialout membership, Conda packages, sources, lab patch and builds."
     echo "Connect Wi-Fi or wired internet first. Run ./install.sh --internet to check downloads."
-    echo "Order: internet check, packages, build, optional RT kernel, robot LAN, manual verification."
+    echo "Order: internet check, packages, build, optional SSH server, RT kernel, robot LAN, manual verification."
     exit 0
 fi
 
@@ -46,6 +47,8 @@ install_rt() {
     echo 'Review boot settings and reboot manually. Verify /sys/kernel/realtime afterwards.'
 }
 case "$1" in
+    --rt-lab) exec bash setup/rt/build.sh ;;
+    --ssh-server) exec bash setup/ssh-server.sh ;;
     --rt)
         install_rt
         exit 0 ;;
@@ -96,15 +99,22 @@ if [[ ! -f $state/system ]]; then
     touch "$state/system"
 fi
 
-if [[ ! -x $CONDA_ROOT/bin/conda ]]; then
-    curl -fSL --retry 3 "https://repo.anaconda.com/miniconda/$MINICONDA" -o "$state/$MINICONDA"
+trap 'echo "Setup stopped near line $LINENO. Inspect the error and rerun ./install.sh --full with the same inputs." >&2' ERR
+if [[ ! -x $CONDA_ROOT/bin/conda || -f $state/miniconda.pending ]]; then
+    prepare_prefix miniconda "$CONDA_ROOT"
+    if ! echo "$MINICONDA_SHA  $state/$MINICONDA" | sha256sum -c --status 2>/dev/null; then
+        curl -fSL --retry 3 "https://repo.anaconda.com/miniconda/$MINICONDA" -o "$state/$MINICONDA"
+    fi
     echo "$MINICONDA_SHA  $state/$MINICONDA" | sha256sum -c -
     bash "$state/$MINICONDA" -b -p "$CONDA_ROOT"
+    "$CONDA_ROOT/bin/conda" --version
+    mv "$state/miniconda.pending" "$state/miniconda"
 fi
 if [[ ! -f $state/conda ]]; then
-    [[ ! -e $ENV_ROOT ]] || die 'Incomplete or foreign Conda prefix. Inspect before resuming.'
+    prepare_prefix conda "$ENV_ROOT"
     "$CONDA_ROOT/bin/conda" create --no-default-packages -y -p "$ENV_ROOT" --file setup/conda-linux-64.lock
-    touch "$state/conda"
+    "$ENV_ROOT/bin/python" -c 'import sys; assert sys.version_info[:2] == (3, 8)'
+    mv "$state/conda.pending" "$state/conda"
 fi
 source "$CONDA_ROOT/etc/profile.d/conda.sh"
 conda activate "$ENV_ROOT"
@@ -117,14 +127,6 @@ if [[ ! -f $state/pip ]]; then
     touch "$state/pip"
 fi
 
-checkout() {
-    local repo=$1 rev=$2 dest=$3
-    if [[ ! -e $dest/.git ]]; then
-        git clone --no-checkout "https://github.com/$repo.git" "$dest"
-        git -C "$dest" checkout --detach "$rev"
-    fi
-    [[ $(git -C "$dest" rev-parse HEAD) == "$rev" ]] || die "Unexpected revision in $dest"
-}
 checkout droid-dataset/droid "$DROID_REV" "$DROID_ROOT"
 checkout facebookresearch/fairo "$FAIRO_REV" "$FAIRO"
 checkout frankaemika/libfranka "$FRANKA_REV" "$LIB"
@@ -135,14 +137,19 @@ fi
 git -C "$FAIRO" describe --tags >/dev/null
 /usr/bin/python3 -B setup/apply_lab.py
 bash setup/build.sh
+trap - ERR
 echo 'Software built. Keep internet connected through kernel installation.'
+if read -r -p 'Prepare the NUC OpenSSH server and display host fingerprints? [y/N] ' answer && [[ $answer =~ ^[Yy]$ ]]; then
+    bash setup/ssh-server.sh
+fi
 if [[ $(cat /sys/kernel/realtime 2>/dev/null || :) != 1 ]]; then
-    echo 'No active RT kernel. Ubuntu Pro must already be attached for this option.'
-    if read -r -p 'Install Ubuntu Pro RT kernel now? [y/N] ' answer && [[ $answer =~ ^[Yy]$ ]]; then
-        install_rt
-    else
-        echo 'RT pending. Complete the RT setup before using the robot.'
-    fi
+    echo 'No active RT kernel. Lab builds require separate local signing and installation.'
+    read -r -p 'Choose lab (compile only), pro (attached subscription), or Enter to defer: ' answer || answer=''
+    case "$answer" in
+        lab) bash setup/rt/build.sh ;;
+        pro) install_rt ;;
+        *) echo 'RT pending. Complete RT setup before using the robot.' ;;
+    esac
 fi
 if read -r -p 'Prepare an inactive robot Ethernet profile now? [y/N] ' answer && [[ $answer =~ ^[Yy]$ ]]; then
     /usr/bin/python3 -B setup/network.py lan || echo 'LAN setup incomplete. Retry ./install.sh --network.'
