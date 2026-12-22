@@ -11,6 +11,11 @@ Connect to the internet over Wi-Fi or Ethernet. Follow the [installation guide](
 ```bash
 cp -n config.example.yaml config.yaml
 nano config.yaml
+```
+
+Edit `config.yaml`. The `-n` option keeps an existing file unchanged. Fill in `usb_id` with the full Robotiq adapter path from `ls -l /dev/serial/by-id/`. Check `usb_port`, both IP addresses, the NUC username, and the installation paths. Save and exit before installing.
+
+```bash
 ./install.sh --full
 ```
 

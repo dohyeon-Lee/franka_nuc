@@ -31,6 +31,10 @@ cp -n config.example.yaml config.yaml
 nano config.yaml
 ```
 
+Edit `config.yaml`. The `-n` option keeps an existing file unchanged. Fill in `usb_id` with the full Robotiq adapter path from `ls -l /dev/serial/by-id/`. Check `usb_port`, both IP addresses, the NUC username, and the installation paths.
+
+Keep the template unchanged. Enter values inside the quotes. In Nano, press **Ctrl+O**, **Enter**, then **Ctrl+X** to save and exit.
+
 | Field | What to enter |
 |---|---|
 | `nuc_user` | The account shown by `whoami`. |
