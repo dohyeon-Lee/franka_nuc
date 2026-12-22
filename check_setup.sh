@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
+/usr/bin/python3 "$(dirname "$0")/setup/prepare_droid.py" --check || exit 1
 # Read-only local diagnostics. Never open the serial port or contact the robot.
 set -eo pipefail
 cd "$(dirname "$0")"

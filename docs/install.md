@@ -14,7 +14,7 @@ Keep the internet connection active until all downloads and kernel setup are com
 | Ethernet | Use a second Ethernet port. |
 | Only one Ethernet port and no Wi-Fi | Skip robot networking during installation. Switch cables at the NUC console after downloads finish, then run `./install.sh --network`. |
 
-Use separate subnets for internet and robot traffic. If both use the same subnet, such as `192.168.0.0/24`, resolve the overlap before connecting both.
+Use separate subnets for internet and robot traffic. If both use the same subnet, such as `192.168.50.0/24`, resolve the overlap before connecting both.
 
 ## 2. Clone and configure
 
@@ -82,7 +82,7 @@ NetworkManager needs an unused wired port on a `/24` subnet. The installer exclu
 ```bash
 sudo nmcli connection up franka-lan
 ip -br addr
-ip route get 192.168.0.102
+ip route get 192.168.50.102
 ```
 
 Check that `dev` identifies the robot port and `src` matches `nuc_ip`. For a dedicated robot port, enable automatic connection after verification with `sudo nmcli connection modify franka-lan connection.autoconnect yes`. Leave it off for a shared port.
@@ -90,6 +90,8 @@ Check that `dev` identifies the robot port and `src` matches `nuc_ip`. For a ded
 On the **workstation**, run `./install.sh --ssh-nuc` from the configured `franka_workstation` repository. Compare the host fingerprint with the NUC console before accepting it. Enter the account password at the terminal when prompted.
 
 ## 5. Verify the installation
+
+Full installation prepares the adapter from the pinned DROID checkout. For a new copy on an already provisioned NUC, follow [Offline checks](reference.md#offline-checks) first.
 
 Log out and back in if the installer added you to `dialout`. On the NUC, run the following from the repository root.
 

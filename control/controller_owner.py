@@ -29,7 +29,7 @@ class ControllerOwner:
             '/usr/bin/python3', '-I', '-c',
             'import os,sys; os.setpgrp(); os.execv(sys.argv[1], sys.argv[1:])',
             '/usr/bin/sudo', '-n', '/usr/bin/systemd-run',
-            '--unit=dohyeon-controllers.service', '--wait', '--pipe', '--collect',
+            '--unit=franka_lab-controllers.service', '--wait', '--pipe', '--collect',
             '--service-type=exec', '--property=KillMode=control-group',
             '--property=Restart=no', '--property=TimeoutStopSec=4s',
             '--property=LimitRTPRIO=99', '--property=LimitMEMLOCK=infinity',
@@ -88,6 +88,6 @@ class ControllerOwner:
         try:
             code = self.process.wait(timeout=9)
         except subprocess.TimeoutExpired as exc:
-            raise RuntimeError('Stop unconfirmed. Check dohyeon-controllers.service and ports.') from exc
+            raise RuntimeError('Stop unconfirmed. Check franka_lab-controllers.service and ports.') from exc
         print(f'[NUC] Controller launcher exited ({code}). Log: {self.log}', flush=True)
         self.process = None

@@ -3,7 +3,7 @@
 Use this guide after installation and hardware checks. Run only one server at a time.
 
 1. With the on-site operator, check the emergency stop, the payload settings for the installed tools, and the full paths of the arm and gripper. Do not move the robot until you have verified the setup.
-2. Check the robot status and FCI in Franka Desk. If no server is running, open the installation directory in a NUC terminal. For an existing installation in `~/dohyeon`, use that directory instead.
+2. Check the robot status and FCI in Franka Desk. If no server is running, open the installation directory in a NUC terminal.
 
 ```bash
 cd ~/franka_nuc
@@ -22,7 +22,7 @@ Keep this terminal open. If initialization is required, the gripper will close a
 4. Confirm that the workstation has finished saving and the collection program has exited. Press **Ctrl+C** in the NUC server terminal. Check for a remaining service or listening ports.
 
 ```bash
-systemctl is-active dohyeon-controllers.service
+systemctl is-active franka_lab-controllers.service
 ss -lntp | grep -E ':(4242|50051|50052) '
 ```
 

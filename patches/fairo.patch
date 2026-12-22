@@ -12,8 +12,8 @@ index 2d13c1e90..2bff1ba2b 100644
      hz: ${hz}
      robot_model_cfg: ${robot_model}
    executable_cfg:
--    robot_ip: "172.16.0.2"
-+    robot_ip: "192.168.0.102"
+-    robot_ip: "UPSTREAM_IP"
++    robot_ip: "192.168.50.102"
      control_ip: ${ip}
      control_port: ${port}
      readonly: false

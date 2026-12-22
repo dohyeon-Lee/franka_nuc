@@ -1,0 +1,172 @@
+{
+  "control/franka_adapter.py": {
+    "source": "droid/franka/robot.py",
+    "sha256": "64ab7c3b234e0a76ed310220adaa65b470440c8e2c9c3e54197d379b5cfa610d",
+    "edits": [
+      [
+        1,
+        2,
+        []
+      ],
+      [
+        9,
+        11,
+        [
+          "from droid.misc.subprocess_utils import run_threaded_command\n"
+        ]
+      ],
+      [
+        18,
+        33,
+        [
+          "    \"\"\"Hardware API. The gain_defaults wrapper owns the controller processes.\"\"\"\n"
+        ]
+      ],
+      [
+        37,
+        38,
+        [
+          "        # Preserve the collection command scale. A measured 85 mm opening\n",
+          "        # maps to -0.0625 on this 80 mm scale. Do not silently clip observations.\n",
+          "        self._max_gripper_width = 0.08\n"
+        ]
+      ],
+      [
+        40,
+        40,
+        [
+          "        # update_joints uses update_desired_joint_positions: requires joint impedance.\n",
+          "        self._prefer_joint_impedance = True\n"
+        ]
+      ],
+      [
+        41,
+        44,
+        [
+          "    def start_joint_impedance(self):\n",
+          "        \"\"\"Hold joints, not Cartesian pose. Cartesian impedance hunts in Z.\"\"\"\n",
+          "        self._prefer_joint_impedance = True\n",
+          "        try:\n",
+          "            if self._robot.is_running_policy():\n",
+          "                self._robot.terminate_current_policy()\n",
+          "        except Exception:\n",
+          "            pass\n",
+          "        self._robot.start_joint_impedance()\n",
+          "        timeout = time.time() + 5\n",
+          "        while not self._robot.is_running_policy():\n",
+          "            time.sleep(0.01)\n",
+          "            if time.time() > timeout:\n",
+          "                self._robot.start_joint_impedance()\n",
+          "                timeout = time.time() + 5\n",
+          "        return True\n",
+          "\n",
+          "    def is_running_policy(self):\n",
+          "        return bool(self._robot.is_running_policy())\n",
+          "\n",
+          "    def terminate_current_policy(self):\n",
+          "        if self._robot.is_running_policy():\n",
+          "            self._robot.terminate_current_policy()\n",
+          "        return True\n",
+          "\n",
+          "    def _start_impedance(self):\n",
+          "        if getattr(self, \"_prefer_joint_impedance\", False):\n",
+          "            self._robot.start_joint_impedance()\n",
+          "        else:\n",
+          "            self._robot.start_cartesian_impedance()\n"
+        ]
+      ],
+      [
+        47,
+        48,
+        []
+      ],
+      [
+        52,
+        52,
+        [
+          "\n",
+          "    def update_teleop_pose(self, action):\n",
+          "        \"\"\"Absolute, bounded EEF jogging; no velocity/nullspace conversion.\"\"\"\n",
+          "        action = np.asarray(action, dtype=float)\n",
+          "        if action.shape != (7,) or not np.isfinite(action).all():\n",
+          "            raise ValueError('Teleop requires seven finite values.')\n",
+          "        current = np.asarray(self.get_ee_pose(), dtype=float)\n",
+          "        delta = pose_diff(action[:6], current)\n",
+          "        if np.linalg.norm(delta[:3]) > 0.06 or np.linalg.norm(delta[3:]) > 0.16:\n",
+          "            raise ValueError('Teleop target exceeds 6cm / 0.16rad from actual pose.')\n",
+          "        cached = getattr(self, '_teleop_ik_cache', None)\n",
+          "        if cached is None or not np.array_equal(cached[0], action[:6]):\n",
+          "            q0 = self._robot.get_joint_positions()\n",
+          "            q, success = self._robot.solve_inverse_kinematics(\n",
+          "                torch.tensor(action[:3], dtype=torch.float32),\n",
+          "                torch.tensor(euler_to_quat(action[3:6]), dtype=torch.float32), q0)\n",
+          "            if not bool(success) or not bool(torch.isfinite(q).all()):\n",
+          "                raise ValueError('No valid IK solution for teleop target.')\n",
+          "            if float(torch.max(torch.abs(q - q0))) > 0.2:\n",
+          "                raise ValueError('Teleop IK requires more than 0.2rad joint change.')\n",
+          "            self._teleop_ik_cache = (action[:6].copy(), q.detach().clone())\n",
+          "        q = self._teleop_ik_cache[1]\n",
+          "        if not self._robot.is_running_policy():\n",
+          "            raise RuntimeError('Arm controller is not running; teleop will not start it automatically.')\n",
+          "        # Synchronous RPC update: errors must reach the ROS caller.\n",
+          "        self._robot.update_desired_joint_positions(q)\n",
+          "        # Gripper is explicitly toggled through the existing action path.\n",
+          "        return {'cartesian_position': action[:6].tolist(), 'joint_position': q.tolist()}\n"
+        ]
+      ],
+      [
+        88,
+        89,
+        [
+          "                self._start_impedance()\n"
+        ]
+      ],
+      [
+        93,
+        94,
+        [
+          "                        self._start_impedance()\n"
+        ]
+      ],
+      [
+        99,
+        101,
+        [
+          "            except grpc.RpcError as exc:\n",
+          "                print(\"[ARM COMMAND FAILED]\", exc, flush=True)\n",
+          "                raise\n"
+        ]
+      ],
+      [
+        111,
+        112,
+        [
+          "            self._start_impedance()\n"
+        ]
+      ],
+      [
+        122,
+        122,
+        [
+          "\n"
+        ]
+      ],
+      [
+        175,
+        175,
+        [
+          "        # Optional live diagnostics from the patched Robotiq client.\n",
+          "        try:\n",
+          "            import json\n",
+          "\n",
+          "            with open(\"/dev/shm/robotiq_status.json\") as f:\n",
+          "                g = json.load(f)\n",
+          "            state_dict.update(gripper_current=g[\"current\"], gripper_fault=g[\"fault\"], gripper_object=g[\"obj\"],\n",
+          "                              gripper_read_ok=g[\"read_ok\"], gripper_status_age=time.time() - g[\"time\"])\n",
+          "        except (OSError, ValueError, KeyError):\n",
+          "            pass\n"
+        ]
+      ]
+    ]
+  }
+}

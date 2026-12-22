@@ -31,6 +31,8 @@ The repository uses the DROID checkout and Polymetis environment configured in `
 ```bash
 cd ~/franka_nuc
 ./install.sh
+source .local/settings.sh
+python3 setup/prepare_droid.py --source "$DROID_ROOT"
 bash setup/build_reader.sh
 ./check_setup.sh
 source .local/settings.sh
@@ -42,7 +44,7 @@ The reader build only compiles `control/sample`. It does not open the robot conn
 
 ## Operating notes
 
-- The current home directory is `/home/droid`. On a new NUC, check paths, SSH aliases, terminal access to sudo, USB device IDs, and network addresses.
+- On a new NUC, check paths, SSH aliases, terminal access to sudo, USB device IDs, and network addresses.
 - Start and stop the server manually in the NUC terminal. Pressing **Ctrl+C** on the workstation alone leaves the NUC server running.
 - For controller failures, find the first error and its timestamp in the latest `~/franka_nuc/control/logs/controllers-*.log`. Resolve the cause before restarting.
 - The repository includes no deployment script that automatically starts or stops the hardware.

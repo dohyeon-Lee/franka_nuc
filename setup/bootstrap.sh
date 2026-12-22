@@ -135,6 +135,7 @@ if [[ ! -e "$LIB/common/.git" ]]; then
 fi
 [[ $(git -C "$LIB/common" rev-parse HEAD) == "$COMMON_REV" ]] || die 'Unexpected common revision.'
 git -C "$FAIRO" describe --tags >/dev/null
+/usr/bin/python3 setup/prepare_droid.py --source "$DROID_ROOT"
 /usr/bin/python3 -B setup/apply_lab.py
 bash setup/build.sh
 trap - ERR

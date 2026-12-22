@@ -7,3 +7,10 @@ __pycache__/
 /control/logs/
 /control/local_settings.py
 /.local-install.lock
+
+# Generated from upstream. Keep local builds and private keys out of Git.
+*.pem
+*.key
+.env*
+.ssh/
+/control/franka_adapter.py

@@ -9,7 +9,12 @@ cfg = yaml.safe_load((root/'config.yaml').read_text())
 droid = Path(cfg['droid_root']).expanduser()
 fairo = droid/'droid/fairo'
 patch = (root/'patches/fairo.patch').read_text()
-old = '+    robot_ip: "192.168.0.102"'
+original_config = subprocess.check_output(
+    ['git', 'show', 'HEAD:polymetis/polymetis/conf/robot_client/franka_hardware.yaml'],
+    cwd=fairo, text=True)
+upstream_ip = yaml.safe_load(original_config)['robot_client']['executable_cfg']['robot_ip']
+patch = patch.replace('UPSTREAM_IP', str(upstream_ip))
+old = '+    robot_ip: "192.168.50.102"'
 if patch.count(old) != 1:
     raise SystemExit('Unexpected patch format')
 patch = patch.replace(old, f'+    robot_ip: "{cfg["franka_ip"]}"')

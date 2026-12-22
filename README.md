@@ -1,5 +1,7 @@
 # Franka NUC
 
+> Release candidate. Review [third-party terms](THIRD_PARTY.md) before redistribution. Use a separate checkout and replace the example network and account settings.
+
 Control server for the Franka FR3 and Robotiq 2F-85. Run these commands on the NUC.
 
 ## First-time setup

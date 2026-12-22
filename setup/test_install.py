@@ -35,7 +35,7 @@ class InstallerTests(unittest.TestCase):
         self.assertEqual(self.install('--check').returncode, 0)
         target = self.folder/'control/local_settings.py'
         original = target.read_bytes()
-        self.cfg['franka_ip'] = '192.168.0.54'
+        self.cfg['franka_ip'] = '192.168.50.54'
         self.assertNotEqual(self.install('--check').returncode, 0)
         self.assertEqual(target.read_bytes(), original)
 
