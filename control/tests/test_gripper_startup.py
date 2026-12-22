@@ -55,6 +55,17 @@ class Startup(unittest.TestCase):
                 g.ensure_ready(self.bus, lambda: self.fail('unexpected activation'))
             self.bus.write_registers.assert_not_called()
 
+    @patch.object(g.sys.stdin, 'isatty', return_value=True)
+    @patch.object(g.sys.stdout, 'isatty', return_value=True)
+    @patch('gripper_startup.check_ports')
+    @patch('builtins.print')
+    def test_confirmation(self, _print, ports, _stdout, _stdin):
+        for answer in ('y', 'Y', '', 'n', 'N', 'yes', 'ACTIVATE', 'typo'):
+            with self.subTest(answer=answer), patch('builtins.input', return_value=answer) as prompt:
+                self.assertEqual(g.confirm_activation(), answer in ('y', 'Y'))
+                prompt.assert_called_once_with('Continue? [y/N]: ')
+                ports.assert_called_with({'4242', '50051', '50052'})
+
     def test_no_tty(self):
         with patch.object(g.sys.stdin, 'isatty', return_value=False):
             self.assertFalse(g.confirm_activation())

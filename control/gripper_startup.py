@@ -106,10 +106,11 @@ def check_ports(ports):
 def confirm_activation():
     if not sys.stdin.isatty() or not sys.stdout.isatty():
         return False
-    print('Initialization closes and opens the gripper. Clear hands and objects from its full path and verify that you can cut power.')
-    answer = input('On-site operator: type ACTIVATE to approve one initialization or press Enter to cancel: ')
+    print('Gripper initialization required.')
+    print('The gripper will close and open. Clear hands and objects from its full path and verify that you can cut power.')
+    answer = input('Continue? [y/N]: ')
     check_ports({'4242', '50051', '50052'})
-    return answer == 'ACTIVATE'
+    return answer.strip().lower() == 'y'
 
 
 def main():

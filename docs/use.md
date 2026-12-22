@@ -17,7 +17,7 @@ cd ~/franka_nuc
 ./start_server.sh
 ```
 
-Keep this terminal open. Initialization can move the gripper. Approve it only on site, with the full range of finger motion clear. If a server is already running, do not start another one.
+Keep this terminal open. If initialization is required, the gripper will close and open. At `Continue? [y/N]:`, enter `y` only after clearing the full range of motion and confirming that you can cut power. Press Enter to cancel startup. An already initialized gripper skips this prompt. If a server is already running, do not start another one.
 
 4. Confirm that the workstation has finished saving and the collection program has exited. Press **Ctrl+C** in the NUC server terminal. Check for a remaining service or listening ports.
 
