@@ -6,7 +6,7 @@ Use this guide after installation and hardware checks. Run only one server at a 
 2. Check the robot status and FCI in Franka Desk. If no server is running, open the installation directory in a NUC terminal. For an existing installation in `~/dohyeon`, use that directory instead.
 
 ```bash
-cd ~/dohyeon/franka_nuc
+cd ~/franka_nuc
 ./check_setup.sh
 ./start_server.sh --check-gripper
 ```

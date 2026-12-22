@@ -1,6 +1,6 @@
 # NUC server reference
 
-The repository root contains `start_server.sh` and `control/`. The default installation directory is `~/dohyeon/franka_nuc/` on the NUC. Do not run this server on the workstation. A new NUC also needs a real-time kernel, DROID, a Polymetis build, libfranka, and a configured Robotiq serial device.
+The repository root contains `start_server.sh` and `control/`. The default installation directory is `~/franka_nuc/` on the NUC. Do not run this server on the workstation. A new NUC also needs a real-time kernel, DROID, a Polymetis build, libfranka, and a configured Robotiq serial device.
 
 ## Files
 
@@ -29,14 +29,14 @@ The repository root contains `start_server.sh` and `control/`. The default insta
 Run these unit tests on the NUC. They do not open hardware devices.
 
 ```bash
-cd ~/dohyeon/franka_nuc/control
+cd ~/franka_nuc/control
 ~/miniconda3/envs/polymetis-local/bin/python -B -m unittest discover -s tests -p 'test_*.py'
 ```
 
 The state reader `control/sample` is a local build artifact. To rebuild it against the existing NUC's libfranka build, stop the server first. These commands only compile the reader.
 
 ```bash
-cd ~/dohyeon/franka_nuc/control
+cd ~/franka_nuc/control
 lib="$HOME/droid/droid/fairo/polymetis/polymetis/src/clients/franka_panda_client/third_party/libfranka"
 g++ -std=c++17 -I"$lib/include" -I"$lib/common/include" sample.cpp -L"$lib/build" -lfranka -o sample
 ```
@@ -45,5 +45,5 @@ g++ -std=c++17 -I"$lib/include" -I"$lib/common/include" sample.cpp -L"$lib/build
 
 - The current home directory is `/home/droid`. On a new NUC, check paths, SSH aliases, terminal access to sudo, USB device IDs, and network addresses.
 - Start and stop the server manually in the NUC terminal. Pressing **Ctrl+C** on the workstation alone leaves the NUC server running.
-- For controller failures, find the first error and its timestamp in the latest `~/dohyeon/franka_nuc/control/logs/controllers-*.log`. Resolve the cause before restarting.
+- For controller failures, find the first error and its timestamp in the latest `~/franka_nuc/control/logs/controllers-*.log`. Resolve the cause before restarting.
 - The repository includes no deployment script that automatically starts or stops the hardware.

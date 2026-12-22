@@ -21,9 +21,8 @@ Use separate subnets for internet and robot traffic. If both use the same subnet
 Install Git if needed. Replace `YOUR_REPO_URL` with the lab repository URL. If you received a Git bundle instead, use `~/franka_nuc.bundle` in its place.
 
 ```bash
-mkdir -p ~/dohyeon
-git clone YOUR_REPO_URL ~/dohyeon/franka_nuc
-cd ~/dohyeon/franka_nuc
+git clone YOUR_REPO_URL ~/franka_nuc
+cd ~/franka_nuc
 ./install.sh --plan
 ./install.sh --internet
 whoami
