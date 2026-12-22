@@ -12,4 +12,4 @@ cmake --build "$lib/build"
 cmake -S "$poly" -B "$poly/build" -DCMAKE_BUILD_TYPE=Release -DBUILD_FRANKA=ON -DFranka_DIR="$lib/build" -DBUILD_ALLEGRO=OFF -DBUILD_DOCS=OFF -DBUILD_TESTS=OFF
 cmake --build "$poly/build"
 python -m pip install --no-deps --no-build-isolation -e "$DROID_ROOT" -e "$poly"
-g++ -std=c++17 -I"$lib/include" -I"$lib/common/include" control/sample.cpp -L"$lib/build" -Wl,-rpath-link,"$CONDA_PREFIX/lib" -lfranka -o control/sample
+bash setup/build_reader.sh

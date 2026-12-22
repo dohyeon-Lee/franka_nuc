@@ -19,8 +19,9 @@ class FrankaRobot:
     def launch_robot(self):
         self._robot = RobotInterface(ip_address="localhost")
         self._gripper = GripperInterface(ip_address="localhost")
-        self._max_gripper_width = 0.08 # hard coded
-        # self._max_gripper_width = self._gripper.metadata.max_width
+        # Preserve the collection command scale. A measured 85 mm opening
+        # maps to -0.0625 on this 80 mm scale. Do not silently clip observations.
+        self._max_gripper_width = 0.08
         self._ik_solver = RobotIKSolver()
         self._controller_not_loaded = False
         # update_joints uses update_desired_joint_positions: requires joint impedance.
@@ -58,9 +59,7 @@ class FrankaRobot:
             self._robot.start_cartesian_impedance()
 
     def update_command(self, command, action_space="cartesian_velocity", gripper_action_space=None, blocking=False):
-        # print(gripper_action_space, command)
         action_dict = self.create_action_dict(command, action_space=action_space, gripper_action_space=gripper_action_space)
-        print(action_dict['gripper_position'])
         self.update_joints(action_dict["joint_position"], velocity=False, blocking=blocking)
         self.update_gripper(action_dict["gripper_position"], velocity=False, blocking=blocking)
 
@@ -159,14 +158,12 @@ class FrankaRobot:
                 run_threaded_command(helper_non_blocking)
 
     def update_gripper(self, command, velocity=True, blocking=False):
-        # print('grp_before', command)
         if velocity:
             gripper_delta = self._ik_solver.gripper_velocity_to_delta(command)
             command = gripper_delta + self.get_gripper_position()
 
         command = float(np.clip(command, 0, 1))
 
-        print('grp', command, blocking)
         self._gripper.goto(width=self._max_gripper_width * (1 - command), speed=0.05, force=0.1, blocking=blocking)
 
     def add_noise_to_joints(self, original_joints, cartesian_noise):
@@ -220,8 +217,7 @@ class FrankaRobot:
             "prev_controller_latency_ms": robot_state.prev_controller_latency_ms,
             "prev_command_successful": robot_state.prev_command_successful,
         }
-        # PATCH (iclr2027): the Robotiq's live status published by the patched gripper client (motor current register
-        # 0-255, ~10 mA per unit; fault code; object detection), which polymetis' GripperState does not carry.
+        # Optional live diagnostics from the patched Robotiq client.
         try:
             import json
 

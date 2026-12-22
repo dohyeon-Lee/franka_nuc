@@ -1,4 +1,4 @@
-"""Official Polymetis Franka defaults, isolated to Dohyeon's NUC server.
+"""Official Polymetis Franka defaults, used by the NUC server.
 
 Source: facebookresearch/fairo, polymetis/polymetis/conf/robot_client/franka_hardware.yaml.
 Importing this module starts no processes and sends no robot commands.
@@ -57,7 +57,7 @@ def default_gain_robot_class(base_class):
                 actual=list(getattr(self._robot.metadata,name))
                 if actual != expected:
                     raise RuntimeError('Robot backend still has old gains: '+name+
-                        '. Restart the private NUC server and initialize through the Dohyeon collection workflow.')
+                        '. Restart the private NUC server and initialize through the workstation collection workflow.')
             return result
 
     return DefaultGainRobot

@@ -73,8 +73,6 @@ def main():
     report = dict(python=sys.version.split()[0], hardware_free_tests=9,
                   installed_droid_mock_integration='passed', gripper_unchanged=True,
                   hardware_connections_created=0, server_started=False)
-    root = Path(__file__).resolve().parents[1]
-    (root / 'validation.json').write_text(json.dumps(report, indent=2) + '\n')
     print(json.dumps(report))
 
 

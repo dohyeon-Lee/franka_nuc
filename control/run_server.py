@@ -1,4 +1,4 @@
-"""Dohyeon's NUC entry point. Importing this file never connects to hardware."""
+"""NUC server entry point. Importing this file never connects to hardware."""
 
 from datetime import datetime
 from pathlib import Path

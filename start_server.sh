@@ -4,8 +4,8 @@ root="$(cd "$(dirname "$0")" && pwd)"
 "$root/install.sh" --check
 source "$root/.local/settings.sh"
 source "$CONDA_ROOT/etc/profile.d/conda.sh"
-conda activate polymetis-local
-control="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/control" && pwd)"
+conda activate "$CONDA_ROOT/envs/polymetis-local"
+control="$root/control"
 cd "$DROID_ROOT/scripts/server"
 
 case "${1:-}" in

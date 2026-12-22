@@ -26,20 +26,19 @@ The repository root contains `start_server.sh` and `control/`. The default insta
 
 ## Offline checks
 
-Run these unit tests on the NUC. They do not open hardware devices.
+The repository uses the DROID checkout and Polymetis environment configured in `config.yaml`. The legacy server directory is unnecessary. On an already provisioned NUC, stop the server first. Generate the local settings, compile the state reader, and run the offline tests from the repository root.
 
 ```bash
-cd ~/franka_nuc/control
-~/miniconda3/envs/polymetis-local/bin/python -B -m unittest discover -s tests -p 'test_*.py'
+cd ~/franka_nuc
+./install.sh
+bash setup/build_reader.sh
+./check_setup.sh
+source .local/settings.sh
+cd control
+"$CONDA_ROOT/envs/polymetis-local/bin/python" -B -m unittest discover -s tests
 ```
 
-The state reader `control/sample` is a local build artifact. To rebuild it against the existing NUC's libfranka build, stop the server first. These commands only compile the reader.
-
-```bash
-cd ~/franka_nuc/control
-lib="$HOME/droid/droid/fairo/polymetis/polymetis/src/clients/franka_panda_client/third_party/libfranka"
-g++ -std=c++17 -I"$lib/include" -I"$lib/common/include" sample.cpp -L"$lib/build" -lfranka -o sample
-```
+The reader build only compiles `control/sample`. It does not open the robot connection. The full installer already builds it.
 
 ## Operating notes
 
